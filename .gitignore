@@ -1,6 +1,5 @@
 node_modules/
 *.tgz
-media/*.mp4
 media/*.mp3
 media/frames/
 .DS_Store

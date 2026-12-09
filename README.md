@@ -8,6 +8,8 @@ No database, no build step, no cloud. Two files, one JSON per repository, one po
 
 ![The review page in dark theme](docs/screenshot.png)
 
+**[Watch the 45-second demo](media/demo.mp4)** — comment, mark viewed, switch theme, send the review.
+
 ## Why
 
 An agent writes code and you cannot push it anywhere to leave a review: it is a worktree, an uncommitted mess, or a branch you are not allowed to publish. Reading a diff in a terminal gives you no way to say "not this line, this one".

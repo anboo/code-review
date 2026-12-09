@@ -1,7 +1,7 @@
 # 001 — Review progress: where am I, what is left, what did I actually look at
 
 Solves P1 (volume and triage), part of P5 (rubber-stamping), part of P4 (endorsement).
-Problems: see [000](000-problems.md). Related: [002](002-round-delta.md),
+Problems: see [000](PROBLEMS.md). Related: [002](002-round-delta.md),
 [008](008-risk-hotspots.md).
 
 ## Problem
@@ -13,7 +13,7 @@ local boolean with no denominator, no resume point, and no record at the end.
 
 The research reason this matters: under volume, people do not decide to review less —
 they habituate. Approval drifts up and comments drift down while queue time grows
-([000](000-problems.md), P5). A progress model that ends in "done" with no trace of
+([000](PROBLEMS.md), P5). A progress model that ends in "done" with no trace of
 coverage makes the habit cheaper.
 
 ## Proposal
@@ -52,6 +52,7 @@ No new stored counters. Add to state:
 ```js
 lastFile: 'src/review.mjs',   // resume point, updated by the page
 startedAt: '2026-12-09T...',  // first open, for "review age" only
+reports: [],                  // last 10 round reports, newest last
 ```
 
 `reviewPayload` adds:
@@ -59,7 +60,7 @@ startedAt: '2026-12-09T...',  // first open, for "review age" only
 ```js
 progress: {
   files: { total, viewed, unseen, discussed, settled },
-  comments: { open, blockers },
+  comments: { open, blockers, nits },   // open = blockers + issues; nits do not move it (005)
   hotspots: { blocker, warn, hint, uncheckedBlockers },   // 008; zero without it
   round: { n, openedAt, filesChanged, commentsResolved }, // 002; zeros without it
 }
@@ -74,10 +75,10 @@ and `lastFile` in the payload. `review_status` returns `progress` unchanged.
   "acknowledged": ["test-weakened|src/x.test.mjs|k9m2"] }
 ```
 
-It increments the round, snapshots (002), and stores:
+It increments the round, writes the delta snapshot (002), and stores:
 
 ```js
-rounds[n] = {
+reports[n] = {
   at, viewed: 7, total: 12,
   comments: { open: 3, resolvedThisRound: 4 },
   acknowledged: [ ... ],
@@ -137,7 +138,7 @@ Verification: stale (reported in round 2)
 - Whole-file mode: same model; total is the file list.
 - Two tabs: each has its own queue position; `lastFile` is a single shared value, last
   writer wins — acceptable for one human.
-- `reset`: clears viewed, comments, rounds and the report; `startedAt` resets.
+- `reset`: clears viewed, comments, reports and snapshots; `startedAt` resets.
 
 ## Acceptance criteria
 
@@ -149,7 +150,7 @@ Verification: stale (reported in round 2)
 - Reload lands on `lastFile`; a removed `lastFile` lands at the top without an error.
 - Submitting stores a report readable from `review_status` and preserves `notes` verbatim.
 - Machine files do not move `total`; adding a dependency still produces a blocker (008).
-- Old state files without `lastFile`, `startedAt` and `rounds` load and render.
+- Old state files without `lastFile`, `startedAt` and `reports` load and render.
 
 ## Out of scope
 

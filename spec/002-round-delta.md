@@ -32,7 +32,7 @@ reviewer's viewed marks on untouched files stay valid, because the content is id
 On `submit`, after incrementing the round:
 
 ```js
-rounds.push({
+snapshots.push({
   n, at,
   files: { 'src/a.mjs': 'a1b2c3d4e5f6', ... },   // path -> fileHash, changed files only
   comments: { 'c1': 'resolved', 'c2': 'open' },
@@ -59,7 +59,7 @@ For each file, computed on payload build:
 Payload:
 
 ```js
-rounds: [
+snapshots: [
   { n, at, diffHash, files: 12, resolved: 4 }
 ],
 delta: {
@@ -132,8 +132,8 @@ An agent that wants a specific round's delta passes `since_round` to `review_sta
 - A resolved comment shows `resolved in r2`; resolving in r1 and never touching it again
   shows no badge in later rounds.
 - `delta.commentsNew` counts only comments created after the snapshot round.
-- Changing `base` or `paths` clears `rounds` and the toggle disappears.
-- Old state files without `rounds` load and show no delta control.
+- Changing `base` or `paths` clears `snapshots` and the toggle disappears.
+- Old state files without `snapshots` load and show no delta control.
 - A `since_round` beyond the kept snapshots clamps to the oldest and says so in
   `review_status`.
 - A self-check covers: snapshot → edit → delta → revert → unchanged.

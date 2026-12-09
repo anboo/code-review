@@ -82,9 +82,9 @@ Wording that has worked for similar tools: "Review your AI agent's diff in the b
 
 ## 5. Video
 
-`npm run record` writes `media/demo.mp4` and `media/poster.png` from the demo page through Chrome DevTools Protocol. The script needs Chrome and ffmpeg on `PATH`; it starts its own HTTP server and headless Chrome.
+`npm run record` writes `media/demo.mp4` and `media/poster.png` from the demo page through Chrome DevTools Protocol, with an English voiceover through edge-tts (or burned-in captions when TTS is unavailable). The script needs Chrome and ffmpeg on `PATH`; it starts its own HTTP server and headless Chrome.
 
-Upload the mp4 to the GitHub release, not to the repository, and link it from the README:
+The mp4 is committed (9 MB) so the README link works out of the box. If re-recording starts to bloat the history, move it to a release asset and point the README there:
 
 ```md
 [![demo](media/poster.png)](https://github.com/<you>/code-review-page/releases/download/v1.0.0/demo.mp4)

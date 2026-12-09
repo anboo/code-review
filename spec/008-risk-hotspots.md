@@ -59,6 +59,11 @@ readable, no parser dependencies.
 | `duplicate-symbol` | warn | newly added top-level `function`/`const`/`class`/`def` name that `git grep -l -w` finds in another tracked file | Is this a reimplementation of an existing helper? |
 | `unused-new-symbol` | hint | newly added top-level name that `git grep -w` finds only in the defining file | Dead code, or exported API? |
 
+A **test file** for the rules and for the queue order in 003 is a path matching
+`*.test.*`, `*.spec.*`, `test/`, `tests/`, `__tests__/`, `src/test/`, `*_test.go`,
+`test_*.py`, `conftest.py`. Compute it once per payload; do not use the repository's own
+`spec/` directory.
+
 Two things make this usable rather than noisy:
 
 - **Deduplicate** by `(kind, path, line)`. One chip per issue per line.
@@ -138,10 +143,10 @@ turning comment markdown into another wall of text (P12).
 - Focus mode (003) orders files: tests and `blocker` files first, then warnings, then the
   rest; within a file, jump-to-next-hotspot on `h`.
 - After fixing the code the chip disappears on the next poll. No "resolve" bookkeeping.
-- In whole-file mode, rules run on the file content but only report on lines that are part
-  of the changed set — otherwise a 3,000-line legacy file floods the panel. (v1: rules run
-  only on added lines in diff mode; whole-file mode shows `large-file` and file-level rules
-  only. Simpler, and it matches the "review the diff" use case.)
+- Whole-file mode has no added-line set, so v1 runs only **file-level** rules there:
+  `large-add`, `new-dependency`, `secret-literal` (grep the file content), `ci-config`.
+  Line rules are diff-mode only; scanning 3,000 legacy lines for `catch` would flood the
+  panel with things the reviewer is not being asked to re-review.
 
 ## Edge cases
 
