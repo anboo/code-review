@@ -5,13 +5,14 @@ starts the agent; everything below is the contract it follows.
 
 ## Scope
 
-- Task files are `spec/TASK-*.md`. `spec/README.md` and this file are not tasks.
+- Task files are `spec/TASK-*.md` and numbered specs `spec/[0-9]*-*.md`.
+  `spec/README.md` and this file are not tasks.
 - Processed tasks move to `spec/done/`.
 - Runtime state is `spec/.state/<basename>.json` (gitignored).
 
 ## Steps
 
-1. `ls spec/TASK-*.md`. For each, read `spec/.state/<basename>.json`.
+1. `ls spec/*.md`, keep only task files. For each, read `spec/.state/<basename>.json`.
    Skip when the status is `done`, or `running` and `started` is less than 2 hours old,
    or `failed` and `finished` is less than 2 hours old.
 2. Take the first remaining file and write `{"status":"running","started":"<ISO>"}` to its state file.
