@@ -1,0 +1,427 @@
+{
+ "repo": "/home/you/project",
+ "base": {
+  "sha": "01f5f91cab03e28b5caaa407fdc5d5449b71e2a6",
+  "ref": "origin/main"
+ },
+ "round": 1,
+ "mode": "diff",
+ "paths": [],
+ "files": [
+  {
+   "path": "README.md",
+   "oldPath": "README.md",
+   "status": "modified",
+   "binary": false,
+   "additions": 5,
+   "deletions": 0,
+   "hunks": [
+    {
+     "oldStart": 1,
+     "newStart": 1,
+     "lines": [
+      {
+       "t": " ",
+       "o": 1,
+       "n": 1,
+       "text": "# users service"
+      },
+      {
+       "t": " ",
+       "o": 2,
+       "n": 2,
+       "text": ""
+      },
+      {
+       "t": " ",
+       "o": 3,
+       "n": 3,
+       "text": "Small service that exposes users over HTTP."
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 4,
+       "text": ""
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 5,
+       "text": "## Pagination"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 6,
+       "text": ""
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 7,
+       "text": "`GET /users?limit=20&offset=0` returns a page. `limit` is clamped to 1..100,"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 8,
+       "text": "`offset` is never negative. `Link` headers carry `prev` and `next` relations."
+      }
+     ]
+    }
+   ],
+   "fileHash": "a113ec147ef8",
+   "lineCount": 8,
+   "big": false
+  },
+  {
+   "path": "src/api/users.ts",
+   "oldPath": "src/api/users.ts",
+   "status": "modified",
+   "binary": false,
+   "additions": 4,
+   "deletions": 2,
+   "hunks": [
+    {
+     "oldStart": 1,
+     "newStart": 1,
+     "lines": [
+      {
+       "t": " ",
+       "o": 1,
+       "n": 1,
+       "text": "import { db } from '../db/query'"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 2,
+       "text": "import { parsePage, type Page } from './pagination'"
+      },
+      {
+       "t": " ",
+       "o": 2,
+       "n": 3,
+       "text": ""
+      },
+      {
+       "t": " ",
+       "o": 3,
+       "n": 4,
+       "text": "export type User = { id: number; name: string; email: string }"
+      },
+      {
+       "t": " ",
+       "o": 4,
+       "n": 5,
+       "text": ""
+      },
+      {
+       "t": "-",
+       "o": 5,
+       "n": null,
+       "text": "export async function listUsers(limit = 20): Promise<User[]> {"
+      },
+      {
+       "t": "-",
+       "o": 6,
+       "n": null,
+       "text": "  const rows = await db.query('select id, name, email from users limit $1', [limit])"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 6,
+       "text": "export async function listUsers(query: Record<string, string | undefined>): Promise<User[]> {"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 7,
+       "text": "  const page: Page = parsePage(query)"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 8,
+       "text": "  const rows = await db.query('select id, name, email from users limit $1 offset $2', [page.limit, page.offset])"
+      },
+      {
+       "t": " ",
+       "o": 7,
+       "n": 9,
+       "text": "  return rows.map(row => ({ id: row.id, name: row.name, email: row.email }))"
+      },
+      {
+       "t": " ",
+       "o": 8,
+       "n": 10,
+       "text": "}"
+      },
+      {
+       "t": " ",
+       "o": 9,
+       "n": 11,
+       "text": ""
+      }
+     ]
+    }
+   ],
+   "fileHash": "87ccf572563c",
+   "lineCount": 13,
+   "big": false
+  },
+  {
+   "path": "src/legacy/old-query.ts",
+   "oldPath": "src/legacy/old-query.ts",
+   "status": "deleted",
+   "binary": false,
+   "additions": 0,
+   "deletions": 4,
+   "hunks": [
+    {
+     "oldStart": 1,
+     "newStart": 0,
+     "lines": [
+      {
+       "t": "-",
+       "o": 1,
+       "n": null,
+       "text": "// deprecated: replaced by db/query.ts"
+      },
+      {
+       "t": "-",
+       "o": 2,
+       "n": null,
+       "text": "export function query(sql: string) {"
+      },
+      {
+       "t": "-",
+       "o": 3,
+       "n": null,
+       "text": "  throw new Error('legacy query is gone')"
+      },
+      {
+       "t": "-",
+       "o": 4,
+       "n": null,
+       "text": "}"
+      }
+     ]
+    }
+   ],
+   "fileHash": "6ce99bdca840",
+   "lineCount": 4,
+   "big": false
+  },
+  {
+   "path": "src/api/pagination.ts",
+   "oldPath": null,
+   "status": "added",
+   "binary": false,
+   "additions": 26,
+   "deletions": 0,
+   "hunks": [
+    {
+     "oldStart": 0,
+     "newStart": 1,
+     "lines": [
+      {
+       "t": "+",
+       "o": null,
+       "n": 1,
+       "text": "export type Page = { limit: number; offset: number }"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 2,
+       "text": ""
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 3,
+       "text": "export const DEFAULT_LIMIT = 20"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 4,
+       "text": "export const MAX_LIMIT = 100"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 5,
+       "text": ""
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 6,
+       "text": "export function parsePage(query: Record<string, string | undefined>): Page {"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 7,
+       "text": "  const limit = clamp(Number(query.limit ?? DEFAULT_LIMIT), 1, MAX_LIMIT)"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 8,
+       "text": "  const offset = Math.max(Number(query.offset ?? 0), 0)"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 9,
+       "text": "  return { limit, offset }"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 10,
+       "text": "}"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 11,
+       "text": ""
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 12,
+       "text": "function clamp(value: number, min: number, max: number): number {"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 13,
+       "text": "  if (!Number.isFinite(value)) return min"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 14,
+       "text": "  return Math.min(Math.max(value, min), max)"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 15,
+       "text": "}"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 16,
+       "text": ""
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 17,
+       "text": "export function pageLink(base: string, page: Page, total: number): string[] {"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 18,
+       "text": "  const links: string[] = []"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 19,
+       "text": "  if (page.offset > 0) {"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 20,
+       "text": "    links.push(`<${base}?limit=${page.limit}&offset=${Math.max(page.offset - page.limit, 0)}>; rel=\"prev\"`)"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 21,
+       "text": "  }"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 22,
+       "text": "  if (page.offset + page.limit < total) {"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 23,
+       "text": "    links.push(`<${base}?limit=${page.limit}&offset=${page.offset + page.limit}>; rel=\"next\"`)"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 24,
+       "text": "  }"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 25,
+       "text": "  return links"
+      },
+      {
+       "t": "+",
+       "o": null,
+       "n": 26,
+       "text": "}"
+      }
+     ]
+    }
+   ],
+   "fileHash": "13dd3bf6639f",
+   "lineCount": 26,
+   "big": false
+  }
+ ],
+ "comments": [
+  {
+   "id": "cmxga840562ca50",
+   "path": "src/api/pagination.ts",
+   "side": "new",
+   "startLine": 12,
+   "endLine": 15,
+   "lineText": "function clamp(value: number, min: number, max: number): number {\n  if (!Number.isFinite(value)) return min\n  return Math.min(Math.max(value, min), max)\n}",
+   "body": "clamp() silently turns NaN into min. Should a bad limit be a 400 instead of the default page?",
+   "status": "open",
+   "round": 1,
+   "author": "user",
+   "outdated": false,
+   "createdAt": "2026-12-09T15:27:40.613Z"
+  },
+  {
+   "id": "cmxga840gad0db3",
+   "path": "src/api/users.ts",
+   "side": "new",
+   "startLine": 8,
+   "endLine": 8,
+   "lineText": "  const rows = await db.query('select id, name, email from users limit $1 offset $2', [page.limit, page.offset])",
+   "body": "No ORDER BY: pagination over an unordered set returns duplicated and missing rows.",
+   "status": "open",
+   "round": 1,
+   "author": "agent",
+   "outdated": false,
+   "createdAt": "2026-12-09T15:27:40.624Z"
+  }
+ ],
+ "viewed": {},
+ "diffHash": "d6feab7af625",
+ "context": 3
+}

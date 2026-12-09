@@ -1,0 +1,42 @@
+{
+  "name": "code-review-page",
+  "version": "1.0.0",
+  "description": "Local code review page for AI agents: the agent opens it, you comment on lines, the agent reads the comments and fixes the code. MCP server, no database, no build step.",
+  "type": "module",
+  "bin": {
+    "code-review-page": "bin/cli.mjs"
+  },
+  "files": [
+    "server.mjs",
+    "ui.html",
+    "vendor/",
+    "bin/",
+    "docs/screenshot.png",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test/audit.test.mjs && node test/install.test.mjs",
+    "demo": "node scripts/build-demo.mjs",
+    "record": "node scripts/record-demo.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "code-review",
+    "git",
+    "diff",
+    "ai",
+    "agent",
+    "claude",
+    "cursor",
+    "codex",
+    "opencode",
+    "kimi"
+  ],
+  "license": "MIT"
+}
